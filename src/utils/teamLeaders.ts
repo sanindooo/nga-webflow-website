@@ -24,6 +24,7 @@ export const teamLeaders = () => {
 
     gsap.set(figure, { autoAlpha: 0, border: '1px solid #717171', zIndex: 1000 })
 
+    // css-impossible: places the floating photo at a new random position on every hover
     item.addEventListener('mouseenter', () => {
       if (mobileMediaQuery.matches) return
       const randomX = getRandomX()
@@ -31,6 +32,7 @@ export const teamLeaders = () => {
       gsap.to(figure, { autoAlpha: 1, duration: DURATION, ease: 'power2.out' })
     })
     console.log('test')
+    // css-impossible: hides the floating photo the script placed
     item.addEventListener('mouseleave', () => {
       if (mobileMediaQuery.matches) return
       gsap.to(figure, { autoAlpha: 0, duration: DURATION, ease: 'none' })

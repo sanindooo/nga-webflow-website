@@ -49,11 +49,13 @@ export const homeTextSticky = () => {
     } else {
       let arrowVisible = false
 
+      // css-impossible: GSAP holds the arrow transform inline and the arrow may only show after the title intro finishes
       titleWrapper.addEventListener('mouseenter', () => {
         if (!arrowVisible) return
         gsap.to(arrow, { y: '0%', duration: 0.4, ease: 'power2.out' })
       })
 
+      // css-impossible: slides the arrow back down; GSAP holds its transform inline
       titleWrapper.addEventListener('mouseleave', () => {
         if (!arrowVisible) return
         gsap.to(arrow, { y: '110%', duration: 0.4, ease: 'power2.in' })
