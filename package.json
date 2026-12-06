@@ -9,7 +9,8 @@
     "dist"
   ],
   "scripts": {
-    "test": "npx playwright test",
+    "test": "pnpm test:scripts && npx playwright test",
+    "test:scripts": "node --test tests/scripts/*.test.mjs",
     "test:capture": "npx playwright test --grep 'capture'",
     "test:regression": "npx playwright test --grep 'regression'",
     "test:update-baseline": "npx playwright test --update-snapshots",
