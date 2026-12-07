@@ -144,3 +144,9 @@ For future API client code in this project:
 - **Phase 7**: Wire `/export-assets` into `build-component` pipeline as Phase 2.5
 - **Phase 8**: Create `docs/reference/api-utilities.md` with full usage docs
 - **extract-styles.js**: Add utility class matching against CLAUDE.md conventions
+
+## Assets uploaded via REST are invisible to the Designer MCP
+
+Assets uploaded by `scripts/api/webflow/upload-assets.js` (Data API) are not visible to the Webflow MCP Designer tools (`asset_tool`, `element_tool > set_image_asset`). The two use separate asset registries, and REST asset IDs return "Asset not found" in `set_image_asset` / `update_asset`.
+
+- Do not promise to place images programmatically after a REST upload. Say up front that image placement is a manual Designer step, or have the images uploaded through the Designer UI so the MCP registry sees them.

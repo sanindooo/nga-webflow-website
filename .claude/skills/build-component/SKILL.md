@@ -74,6 +74,8 @@ Cross-reference the results against `docs/reference/style-inventory.md`. Categor
 - **Layout:** Dividers, wrappers, grid patterns that can be reused
 - **Utilities:** Aspect ratios, overlays, decorative elements
 
+Then map every Figma text size to the closest existing project style (e.g. `section-title-large`) before reaching for `heading-style-h1` to `h6`. Run this at the start of every build session, not only the first. Shared patterns (dividers, page heroes, card layouts) get generic descriptive names (`large-text-hero_component`, `divider_full-width`); use a component-specific prefix only for layout that will not repeat. Create a new style only when nothing existing matches, and cross-check other pages for shared patterns first.
+
 ### Step 0.2: Query Existing Components
 ```
 de_component_tool → get_all_components

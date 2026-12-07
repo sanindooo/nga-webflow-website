@@ -77,3 +77,9 @@ When building a new animation script that sets initial opacity/visibility:
 2. Add `.js-loading .your-selector { opacity: 0; }` to the CSS block above
 3. Add an entry to the selector reference table
 4. Update the CSS in Webflow Site Settings
+
+## Contract: keep the `.js-loading` gate decoupled
+
+The `.js-loading` removal script lives in Webflow Site Settings → Custom Code and is maintained there. Do not make animation modules dispatch events or call hooks that the gate waits on, and do not tie its removal to a layout-ready event. An animation failure must never leave the page stuck at `opacity: 0`. If an animation runs invisibly because the gate lifts late, fix it inside the animation script (for example gate the script on load state), and ask before changing this doc's scripts or the Webflow head/body gate.
+
+When adding animations that set an initial opacity or visibility, add the selector to the CSS block above (`.js-loading .selector { opacity: 0; }`) and update the Webflow Head CSS.
