@@ -161,7 +161,8 @@ on `window`.
   (`listWrapper`, not `l`). Minification handles compression.
 - **SplitText:** Use `new SplitText(el, { autoSplit: true, onSplit: (self) => <animation> })`.
   GSAP 3.13+ auto-resplits on font swap and container resize. Never call
-  `.revert()` manually when `autoSplit: true`.
+  `.revert()` manually when `autoSplit: true`. Never use `mask: 'lines'`; set
+  `overflow: hidden` on `self.lines` in `onSplit` (see `docs/solutions/conventions/gsap-scrollsmoother-module-conventions.md`).
 - **ScrollTrigger.refresh:** Don't call `refresh()` from inside a scroll
   handler, `gsap.ticker` callback, or `lenis.on('scroll', …)` — that causes
   scroll lock. For a deliberate, discrete content-size change (CMS filter,
@@ -217,7 +218,7 @@ After any Webflow API or MCP call that returns resource IDs (pages, collections,
 - **CMS bindings via MCP:** `data_element_settings_tool` > `set_settings` can bind custom attributes (`key: "attributes"`, `value_binding`) and element text (`key: "text"`, `binding`) to CMS fields. The `attributes` write replaces the full list, so read first and re-include static attributes. Webflow refuses to delete a CMS field that is still bound (409), so unbind first (see `docs/solutions/workflow-issues/webflow-cms-option-field-merge-at-field-limit.md`)
 - Designer API requires Webflow Designer open + companion app running
 - **Site ID verification (mandatory on failure):** Always use the site ID from `docs/reference/webflow-ids.md`. If MCP calls fail twice, do a fresh `sites_list` API call to verify the cached ID is still correct — a wrong site ID produces a generic "Unable to connect" error that mimics connection issues.
-- Images uploaded via `/export-assets` skill or `pnpm run upload-assets` (MCP can't upload directly)
+- Images uploaded via `/export-assets` skill or `pnpm run upload-assets` (MCP can't upload directly), and REST-uploaded assets are invisible to the Designer MCP asset tools, so image placement is a manual Designer step (see `docs/solutions/integration-issues/mcp-api-gap-asset-pipeline.md`)
 - Publish via `sites-publish` after building, then wait before screenshotting
 
 ### MCP Limitations (what it CANNOT do)
@@ -227,3 +228,14 @@ After any Webflow API or MCP call that returns resource IDs (pages, collections,
 - **Rich text block content** — Cannot programmatically add/edit content inside a RichText element.
 
 These limitations are why the Style Guide page must be pre-built from a template (Relume) rather than generated from scratch.
+
+## Working Rules
+- **Docs stay routed:** CLAUDE.md holds a short entry and a pointer; detailed setup goes in `docs/reference/` (new system knowledge) or `docs/solutions/` (bugs, patterns).
+- **No Webflow writes without a yes:** describe the change (styles, elements, structure, scripts) and wait for explicit approval before any MCP write. Read-only queries are fine.
+- **No `element_builder` on component tasks:** do not add DOM (close buttons, wrappers, text) via MCP. Describe the element, tag, class, attributes and parent so it is built in the Designer. Setting attributes on existing elements, CMS updates, scripts and deploys are fine.
+- **Show/hide with classes:** scripts toggle `is-active`-style classes, never inline `style.display`, so Designer combo classes keep control of visibility and transitions.
+- **Scroll layer is ScrollSmoother, not Lenis:** main wrapper is `id="smooth-content"`; always-fixed elements and modals live outside it; `[data-pin]` (`docs/reference/scroll-pin.md`) pins elements inside it. Details and the iOS jitter fallback: `docs/solutions/integration-issues/scrollsmoother-vs-lenis-cache-divergence.md`.
+- **`[data-eager]`:** put on a section whose API-uploaded CMS images shift layout and fire ScrollTrigger early (`docs/solutions/integration-issues/scrolltrigger-stale-positions-late-image-loads.md`).
+- **`.js-loading` gate is separate:** do not couple it to animation modules (`docs/reference/js-loading-flash-prevention.md`).
+- **CMS display names:** no number or date prefixes, no extra hyphens (`docs/reference/cms-naming.md`).
+- **Template learnings:** log friction, workarounds and non-obvious findings in `docs/template-learnings.md` (what happened, why it hurt, suggested template fix).

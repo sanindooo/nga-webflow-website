@@ -141,3 +141,11 @@ Add the three-layer refresh pattern to `gsapSmoothScroll.ts` by default in the p
 - Memory: `feedback_bundle_no_coordination.md` — the single-bundle architecture means we inline these dependencies (refresh hooks) directly where they're needed, not via a coordination primitive.
 - Memory: `feedback_splittext_mask_lines.md` — related SplitText handling note: don't use `mask: 'lines'`; wrap manually with `overflow: hidden` on `self.lines` inside `onSplit`.
 - Memory: `feedback_scrolltrigger_refresh_layers.md` — the three-layer pattern itself, captured for re-application in future bundles.
+
+## Addendum: `[data-eager]` targeted opt-in
+
+`src/utils/eagerImages.ts` (called first inside `Webflow.push`) promotes `img[loading="lazy"]` to `eager` inside any `[data-eager]` element, or on the image itself. Use it where API-uploaded CMS images emit `width="Auto" height="Auto"` (no aspect-ratio reservation), so each load shifts layout while ScrollTrigger holds stale cached positions. `ScrollTrigger` keeps its own per-trigger position cache that only `refresh()` updates, and the deferred `refresh(true)` hooks queue during momentum scroll, so the fix has to remove the shift before any scroll.
+
+- Prefer `data-eager` on the section element in the Designer (home news: `.section_news`); use it on an `<img>` only for a single image.
+- Do not apply it blanket. Designer-uploaded images emit width, height and srcset and do not shift.
+- Cleaner long-term fix: `aspect-ratio` CSS on the image wrapper. Once a section has that, drop its `data-eager`.

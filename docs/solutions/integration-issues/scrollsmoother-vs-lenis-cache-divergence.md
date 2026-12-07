@@ -251,3 +251,28 @@ Recommended scope hint for `/ce:compound-refresh`: `scroll-engine` cluster — `
 - GSAP ScrollSmoother docs: https://gsap.com/docs/v3/Plugins/ScrollSmoother/
 - Lenis open issues that the migration sidesteps: [#103 macOS Safari position:fixed jitter](https://github.com/darkroomengineering/lenis/issues/103), [#237 disable smooth scroll on trackpad](https://github.com/darkroomengineering/lenis/issues/237), [#389 ScrollTrigger snap issues](https://github.com/darkroomengineering/lenis/issues/389)
 - CSS Containing Block spec — transformed ancestor creates new containing block for fixed/absolute descendants: https://www.w3.org/TR/css-position-3/#containing-block-details
+
+## Current architecture (ScrollSmoother, explicit wrapper)
+
+- Every page's main wrapper carries `id="smooth-content"` in the Webflow template; `ScrollSmoother.create()` in `src/utils/gsapSmoothScroll.ts` finds it instead of auto-wrapping the body.
+- Anything always fixed to the viewport (nav, `w-webflow-badge`, modal overlays, cookie banners) lives outside `#smooth-content`, as a sibling of `#smooth-wrapper`, so native `position: fixed` works. This supersedes the `[data-stick-viewport]` utility proposed above.
+- Elements that pin temporarily inside `#smooth-content` use `[data-pin]` (`docs/reference/scroll-pin.md`).
+- `getSmoother()` is exported; `startSmoothScroll()` / `stopSmoothScroll()` route to `smoother.paused()` for modals. `getLenis` is gone.
+- `?debug=1` mounts the dev overlay (`src/utils/debugOverlay.ts`): smoother state, document size, pin-spacer count, layout shifts, refresh log.
+
+## Fallback if iOS scroll jitter is reported
+
+`smoothTouch: false` already, so ScrollSmoother is not smoothing touch; the jitter source is `normalizeScroll: true` intercepting touch. If the client flags it as a real problem, gate creation behind touch-only:
+
+```ts
+// ScrollTrigger.isTouch: 0 = desktop, 1 = touch only (phones), 2 = touch + mouse
+if (ScrollTrigger.isTouch !== 1) {
+  smootherInstance = ScrollSmoother.create({ smooth: 1.2, effects: true, smoothTouch: false, normalizeScroll: true })
+  // content ResizeObserver guarded by `if (smoothContent)`
+}
+// keep window.load, per-image and pageshow refresh hooks in both modes
+```
+
+- Modals still work (`smoother.paused()` becomes a no-op on phones; the modal's own `overflow-y: auto` handles inner scroll). `[data-pin]` reads `window.scrollY` directly, `[data-eager]` has no scroll dependency.
+- Check each `data-animation` module for a touch case before shipping; most already have `isMobile` checks. Ship as a patch bump.
+- Diagnose first: load `?debug=1` on iPhone Safari. If `scrollTop` updates smoothly but the scroll looks choppy, the jitter is normalizeScroll's compositor sync (this fix applies). If `scrollTop` itself stalls, look at an animation conflict instead.
