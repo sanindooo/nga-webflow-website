@@ -238,3 +238,8 @@ Filter field identifiers: `Category`, `Status`, `Year`, `Country`, `Area`, plus 
 | Next arrow `[data-filter-slider-next]` | `2ed076e1-fb55-fc5b-b398-063f2c349291` |
 | In-form search panel (`u-search-desktop`, hidden on mobile) / input `[data-filter-search-source]` | `df588442-efaf-4183-e380-ff7263929bc6` / `6456c0fe-768b-e514-7f21-4c8de6a255c3` |
 | Mobile search copy in the sort row (`u-search-mobile`, input `[data-filter-search-mirror]`) | `34c38f1e-150d-3353-ee55-947610bd05bf` |
+
+## Figma
+
+- File key `5taBLjqMEKYIMrm6Q5bqCZ` (https://www.figma.com/design/5taBLjqMEKYIMrm6Q5bqCZ/Website--NGA-). Homepage root node `1464:9421` (DESKTOP-APPROVED).
+- The Figma MCP works (OAuth). The Figma REST API returned 403 as of 2026-04-06 (team access likely revoked), so `/export-assets` and `extract-styles` fail until access is restored. Re-check before relying on either.
